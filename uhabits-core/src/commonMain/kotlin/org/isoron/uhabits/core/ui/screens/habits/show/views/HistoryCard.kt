@@ -128,10 +128,7 @@ class HistoryCardPresenter(
     private fun showNumberPopup(date: LocalDate) {
         val entry = habit.computedEntries.get(date)
         val oldValue = entry.value
-        screen.showNumberPopup(
-            value = oldValue / 1000.0,
-            notes = entry.notes
-        ) { newValue: Double, newNotes: String ->
+        val callback = NumberPickerCallback { newValue: Double, newNotes: String ->
             val thousands = (newValue * 1000).roundToInt()
             commandRunner.run(
                 CreateRepetitionCommand(
@@ -142,6 +139,11 @@ class HistoryCardPresenter(
                     newNotes
                 )
             )
+        }
+        if (habit.slotNames.isEmpty()) {
+            screen.showNumberPopup(oldValue / 1000.0, entry.notes, callback)
+        } else {
+            screen.showSlotsPopup(habit, date, entry.notes, callback)
         }
     }
 
@@ -198,6 +200,13 @@ class HistoryCardPresenter(
     }
 
     interface Screen {
+        fun showSlotsPopup(
+            habit: Habit,
+            date: LocalDate,
+            notes: String,
+            callback: NumberPickerCallback
+        ) {}
+
         fun showHistoryEditorDialog(listener: OnDateClickedListener)
         fun showFeedback()
         fun showNumberPopup(
