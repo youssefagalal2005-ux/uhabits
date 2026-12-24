@@ -56,7 +56,7 @@ class HabitsDatabaseOpener(
         wrappedDb.setVersion(db.version)
         runBlocking {
             wrappedDb.migrateTo(newVersion) { version ->
-                val filename = "%02d.sql".format(version)
+                val filename = version.toString().padStart(2, '0') + ".sql"
                 context.assets.open("migrations/$filename").bufferedReader().readText()
             }
         }
