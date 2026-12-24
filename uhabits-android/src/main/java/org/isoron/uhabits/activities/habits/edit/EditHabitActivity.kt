@@ -118,6 +118,7 @@ class EditHabitActivity : AppCompatActivity() {
             binding.questionInput.setText(habit.question)
             binding.notesInput.setText(habit.description)
             binding.categoryInput.setText(habit.category)
+            binding.slotsInput.setText(habit.slots)
             binding.unitInput.setText(habit.unit)
             binding.targetInput.setText(habit.targetValue.toString())
         } else {
@@ -142,6 +143,7 @@ class EditHabitActivity : AppCompatActivity() {
                 binding.unitOuterBox.visibility = View.GONE
                 binding.targetOuterBox.visibility = View.GONE
                 binding.targetTypeOuterBox.visibility = View.GONE
+                binding.slotsOuterBox.visibility = View.GONE
             }
             HabitType.NUMERICAL -> {
                 binding.nameInput.hint = getString(R.string.measurable_short_example)
@@ -253,6 +255,7 @@ class EditHabitActivity : AppCompatActivity() {
         }
 
         binding.buttonSave.setOnClickListener {
+            applySlots()
             if (validate()) save()
         }
 
@@ -287,6 +290,7 @@ class EditHabitActivity : AppCompatActivity() {
             habit.targetValue = binding.targetInput.text.toString().toDouble()
             habit.targetType = targetType
             habit.unit = binding.unitInput.text.trim().toString()
+            habit.slots = binding.slotsInput.text.trim().toString()
         }
         habit.type = habitType
 
@@ -305,6 +309,16 @@ class EditHabitActivity : AppCompatActivity() {
         }
         component.commandRunner.run(command)
         finish()
+    }
+
+    private fun applySlots() {
+        if (habitType != HabitType.NUMERICAL) return
+        val count = binding.slotsInput.text.toString()
+            .split(",", "،").count { it.isNotBlank() }.coerceAtMost(31)
+        if (count == 0) return
+        binding.targetInput.setText(count.toString())
+        if (binding.unitInput.text.isBlank()) binding.unitInput.setText("من $count")
+        targetType = NumericalHabitType.AT_LEAST
     }
 
     private fun validate(): Boolean {
