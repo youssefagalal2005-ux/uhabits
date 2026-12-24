@@ -279,6 +279,22 @@
                         android:inputType="textCapSentences" />
                 </LinearLayout>
             </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/slotsOuterBox"
+                style="@style/FormOuterBox">
+                <LinearLayout style="@style/FormInnerBox">
+                    <TextView
+                        style="@style/FormLabel"
+                        android:text="@string/slots_label" />
+
+                    <EditText
+                        android:id="@+id/slotsInput"
+                        style="@style/FormInput"
+                        android:inputType="text"
+                        android:hint="@string/slots_hint" />
+                </LinearLayout>
+            </FrameLayout>
         </LinearLayout>
     </ScrollView>
 
