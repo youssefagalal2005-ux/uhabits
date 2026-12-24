@@ -18,6 +18,8 @@
  */
 package org.isoron.uhabits.activities.habits.show
 
+import org.isoron.platform.time.LocalDate
+import org.isoron.uhabits.activities.common.dialogs.showSlotsDialog
 import android.content.ContentUris
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
@@ -171,6 +173,13 @@ class ShowHabitActivity : AppCompatActivity(), CommandRunner.Listener {
         override fun showFeedback() {
             window.decorView.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
         }
+
+        override fun showSlotsPopup(
+            habit: Habit,
+            date: LocalDate,
+            notes: String,
+            callback: NumberPickerCallback
+        ) = showSlotsDialog(this@ShowHabitActivity, habit, date, notes, callback)
 
         override fun showNumberPopup(
             value: Double,
