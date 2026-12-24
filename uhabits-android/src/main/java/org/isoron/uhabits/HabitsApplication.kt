@@ -19,6 +19,15 @@
 
 package org.isoron.uhabits
 
+import android.app.Activity
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.os.Process
+import android.util.Log
+import android.view.View
+import android.widget.ScrollView
+import android.widget.TextView
 import android.app.Application
 import android.content.Context
 import org.isoron.platform.time.computeToday
@@ -46,6 +55,9 @@ class HabitsApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         context = this
+        // The crash screen runs in its own process and must not touch the database
+        if (getProcessName().endsWith(":crash")) return
+        installCrashScreen()
 
         if (isTestMode()) {
             val db = DatabaseUtils.getDatabaseFile(context)
@@ -93,6 +105,23 @@ class HabitsApplication : Application() {
         }
     }
 
+    private fun installCrashScreen() {
+        Thread.setDefaultUncaughtExceptionHandler { _, e ->
+            var root: Throwable = e
+            while (root.cause != null && root.cause !== root) root = root.cause!!
+            val text = "Android ${Build.VERSION.SDK_INT}\nROOT CAUSE:\n$root\n" +
+                root.stackTrace.take(10).joinToString("\n") +
+                "\n\nFULL:\n" + Log.getStackTraceString(e)
+            val flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(
+                Intent(this, CrashActivity::class.java)
+                    .addFlags(flags)
+                    .putExtra("trace", text.take(20000))
+            )
+            Process.killProcess(Process.myPid())
+        }
+    }
+
     override fun onTerminate() {
         reminderScheduler.stopListening()
         widgetUpdater.stopListening()
@@ -114,5 +143,23 @@ class HabitsApplication : Application() {
                 false
             }
         }
+    }
+}
+
+class CrashActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val view = TextView(this).apply {
+            text = intent.getStringExtra("trace")
+            textDirection = View.TEXT_DIRECTION_LTR
+            setTextIsSelectable(true)
+            setPadding(32, 32, 32, 32)
+        }
+        setContentView(
+            ScrollView(this).apply {
+                fitsSystemWindows = true
+                addView(view)
+            }
+        )
     }
 }
