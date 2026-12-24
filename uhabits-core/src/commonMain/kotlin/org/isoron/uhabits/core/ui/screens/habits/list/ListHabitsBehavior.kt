@@ -28,6 +28,7 @@ import org.isoron.uhabits.core.commands.RenameCategoryCommand
 import org.isoron.uhabits.core.commands.ReorderHabitCommand
 import org.isoron.uhabits.core.commands.ReorderTarget
 import org.isoron.uhabits.core.models.Entry.Companion.YES_MANUAL
+import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.models.HabitType
 import org.isoron.uhabits.core.models.NumericalHabitType.AT_LEAST
@@ -59,12 +60,17 @@ open class ListHabitsBehavior(
         val entry = habit.computedEntries.get(date)
         if (habit.type == HabitType.NUMERICAL) {
             val oldValue = entry.value.toDouble() / 1000
-            screen.showNumberPopup(oldValue, entry.notes) { newValue: Double, newNotes: String ->
+            val callback = NumberPickerCallback { newValue: Double, newNotes: String ->
                 val value = (newValue * 1000).roundToInt()
                 if (newValue != oldValue && habit.targetType == AT_LEAST) {
                     screen.showConfetti(habit.color, x, y)
                 }
                 commandRunner.run(CreateRepetitionCommand(habitList, habit, date, value, newNotes))
+            }
+            if (habit.slotNames.isEmpty()) {
+                screen.showNumberPopup(oldValue, entry.notes, callback)
+            } else {
+                screen.showSlotsPopup(habit, date, entry.notes, callback)
             }
         } else {
             screen.showCheckmarkPopup(
@@ -170,6 +176,13 @@ open class ListHabitsBehavior(
     }
 
     interface Screen {
+        fun showSlotsPopup(
+            habit: Habit,
+            date: LocalDate,
+            notes: String,
+            callback: NumberPickerCallback
+        ) {}
+
         fun showCategoryInput(current: String, onConfirmed: (String) -> Unit)
         fun showHabitScreen(habitId: Long)
         fun showIntroScreen()
