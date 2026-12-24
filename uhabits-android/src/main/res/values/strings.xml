@@ -242,6 +242,4 @@
     <string name="pref_animations_description">Disable confetti animation after adding a checkmark.</string>
     <string name="slots_label">أوقات اليوم (اختياري)</string>
     <string name="slots_hint">الفجر، الظهر، العصر، المغرب، العشاء</string>
-    <string name="slots_label">أوقات اليوم (اختياري)</string>
-    <string name="slots_hint">الفجر، الظهر، العصر، المغرب، العشاء</string>
 </resources>
