@@ -19,6 +19,8 @@
 
 package org.isoron.uhabits.activities.habits.list
 
+import org.isoron.platform.time.LocalDate
+import org.isoron.uhabits.activities.common.dialogs.showSlotsDialog
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -305,6 +307,13 @@ class ListHabitsScreen(
         dialog.onConfirmed = onConfirmed
         dialog.dismissCurrentAndShow(fm, "categoryDialog")
     }
+
+    override fun showSlotsPopup(
+        habit: Habit,
+        date: LocalDate,
+        notes: String,
+        callback: NumberPickerCallback
+    ) = showSlotsDialog(context, habit, date, notes, callback)
 
     override fun showNumberPopup(
         value: Double,
